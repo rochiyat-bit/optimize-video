@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  video-optimizer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: video-optimizer
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MAX_FILE_SIZE=500000000
+      - UPLOAD_DIR=/app/public/temp
+      - OUTPUT_DIR=/app/public/temp
+      - DEFAULT_VIDEO_CODEC=libx264
+      - DEFAULT_AUDIO_CODEC=aac
+      - DEFAULT_CRF=23
+      - DEFAULT_PRESET=medium
+      - DEFAULT_FORMAT=mp4
+    volumes:
+      - ./public/temp:/app/public/temp
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
